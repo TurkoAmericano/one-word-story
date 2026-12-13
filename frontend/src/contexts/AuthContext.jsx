@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
 
+const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL;
+
 const AuthContext = createContext(null);
 
 export const useAuth = () => {
@@ -22,34 +24,43 @@ export const AuthProvider = ({ children }) => {
     const storedUser = localStorage.getItem('user');
 
     if (storedToken && storedUser) {
+      const parsedUser = JSON.parse(storedUser);
       setToken(storedToken);
-      setUser(JSON.parse(storedUser));
+      setUser(parsedUser);
+
+      // The email may have been verified in another browser since the last visit
+      if (!parsedUser.emailVerified) {
+        authAPI.getCurrentUser()
+          .then((response) => {
+            // Ignore the answer if the session has changed in the meantime
+            if (localStorage.getItem('token') === storedToken) {
+              startSession(storedToken, response.data.user);
+            }
+          })
+          .catch((err) => console.error('Failed to refresh user:', err));
+      }
     }
     setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    const response = await authAPI.login({ email, password });
-    const { token: newToken, user: newUser } = response.data;
-
+  const startSession = (newToken, newUser) => {
     localStorage.setItem('token', newToken);
     localStorage.setItem('user', JSON.stringify(newUser));
 
     setToken(newToken);
     setUser(newUser);
+  };
+
+  const login = async (email, password) => {
+    const response = await authAPI.login({ email, password });
+    startSession(response.data.token, response.data.user);
 
     return response.data;
   };
 
   const register = async (email, username, password) => {
     const response = await authAPI.register({ email, username, password });
-    const { token: newToken, user: newUser } = response.data;
-
-    localStorage.setItem('token', newToken);
-    localStorage.setItem('user', JSON.stringify(newUser));
-
-    setToken(newToken);
-    setUser(newUser);
+    startSession(response.data.token, response.data.user);
 
     return response.data;
   };
@@ -61,20 +72,16 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const updateUser = (updatedUser) => {
-    localStorage.setItem('user', JSON.stringify(updatedUser));
-    setUser(updatedUser);
-  };
-
   const value = {
     user,
     token,
     loading,
     isAuthenticated: !!token,
+    isAdmin: !!token && !!ADMIN_EMAIL && user?.email === ADMIN_EMAIL && !!user?.emailVerified,
     login,
     register,
     logout,
-    updateUser,
+    startSession,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -6,7 +6,8 @@ export const requireAdmin = (req, res, next) => {
     return next(new AppError('Admin access not configured', 500));
   }
 
-  if (req.user.email !== config.adminEmail) {
+  // Anyone can register an address, so it only counts once it is verified
+  if (req.user.email !== config.adminEmail || !req.user.email_verified) {
     return next(new AppError('Admin access required', 403));
   }
 

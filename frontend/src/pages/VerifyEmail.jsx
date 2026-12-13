@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,10 +7,15 @@ const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState('verifying');
   const [message, setMessage] = useState('');
-  const { updateUser, isAuthenticated } = useAuth();
+  const { startSession } = useAuth();
   const navigate = useNavigate();
+  const submitted = useRef(false);
 
   useEffect(() => {
+    // A link works only once, so never submit it again when this re-runs
+    if (submitted.current) return;
+    submitted.current = true;
+
     const verifyEmail = async () => {
       const token = searchParams.get('token');
 
@@ -27,9 +32,7 @@ const VerifyEmail = () => {
 
         // Log the user in with the returned token
         if (response.data.token && response.data.user) {
-          localStorage.setItem('token', response.data.token);
-          localStorage.setItem('user', JSON.stringify(response.data.user));
-          updateUser(response.data.user);
+          startSession(response.data.token, response.data.user);
         }
 
         // Redirect to dashboard after 2 seconds
@@ -43,7 +46,7 @@ const VerifyEmail = () => {
     };
 
     verifyEmail();
-  }, [searchParams, updateUser, navigate]);
+  }, [searchParams, startSession, navigate]);
 
   return (
     <div className="auth-page">

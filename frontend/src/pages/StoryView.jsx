@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { storyAPI, invitationAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
+import useAutoRefresh from '../hooks/useAutoRefresh';
 import StoryBoard from '../components/StoryBoard';
 import WordInput from '../components/WordInput';
 import '../styles/story-view.css';
@@ -8,6 +10,8 @@ import '../styles/story-view.css';
 const StoryView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const latestRequest = useRef(0);
   const [story, setStory] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [pendingInvites, setPendingInvites] = useState([]);
@@ -20,21 +24,39 @@ const StoryView = () => {
 
   useEffect(() => {
     loadStory();
-    loadParticipants();
-    loadPendingInvites();
   }, [id]);
 
-  const loadStory = async () => {
+  // Runs on first load, and again when someone joins
+  useEffect(() => {
+    if (!story?.participantCount) return;
+    loadParticipants();
+    loadPendingInvites();
+  }, [id, story?.participantCount]);
+
+  const loadStory = async ({ background = false } = {}) => {
+    latestRequest.current += 1;
+    const request = latestRequest.current;
+
     try {
       const response = await storyAPI.getStory(id);
+      // A newer request has started, so this answer may be out of date
+      if (request !== latestRequest.current) return;
       setStory(response.data.story);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load story');
+      if (request !== latestRequest.current) return;
+      // Keep showing the story if only a background refresh failed
+      if (background) {
+        console.error('Failed to refresh story:', err);
+      } else {
+        setError(err.response?.data?.error || 'Failed to load story');
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  useAutoRefresh(() => loadStory({ background: true }), !!story && !story.isEnded);
 
   const loadParticipants = async () => {
     try {
@@ -130,7 +152,7 @@ const StoryView = () => {
     return null;
   }
 
-  const isCreator = story.createdBy.id === story.createdBy.id; // You'd need user context here
+  const isCreator = story.createdBy.id === user?.id;
 
   return (
     <div className="story-view">
@@ -148,9 +170,11 @@ const StoryView = () => {
                 Invite Participants
               </button>
             )}
-            <button onClick={handleDelete} className="btn btn-danger">
-              Delete Story
-            </button>
+            {isCreator && (
+              <button onClick={handleDelete} className="btn btn-danger">
+                Delete Story
+              </button>
+            )}
           </div>
         </div>
 
