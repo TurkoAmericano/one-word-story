@@ -15,8 +15,6 @@ import AdminDashboard from './pages/AdminDashboard';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL;
-
 const PrivateRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
@@ -44,7 +42,7 @@ const PublicRoute = ({ children }) => {
 };
 
 const AdminRoute = ({ children }) => {
-  const { user, isAuthenticated, loading } = useAuth();
+  const { isAdmin, isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return <div className="loading">Loading...</div>;
@@ -54,7 +52,7 @@ const AdminRoute = ({ children }) => {
     return <Navigate to="/login" />;
   }
 
-  if (!ADMIN_EMAIL || user?.email !== ADMIN_EMAIL) {
+  if (!isAdmin) {
     return <Navigate to="/dashboard" />;
   }
 

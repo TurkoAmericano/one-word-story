@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { storyAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import useAutoRefresh from '../hooks/useAutoRefresh';
 import StoryCard from '../components/StoryCard';
 import '../styles/dashboard.css';
 
@@ -15,17 +16,21 @@ const Dashboard = () => {
     loadStories();
   }, []);
 
-  const loadStories = async () => {
+  const loadStories = async ({ background = false } = {}) => {
     try {
       const response = await storyAPI.getStories();
       setStories(response.data.stories);
+      setError('');
     } catch (err) {
-      setError('Failed to load stories');
-      console.error(err);
+      console.error('Failed to load stories:', err);
+      // Keep showing what we have if only a background refresh failed
+      if (!background) setError('Failed to load stories');
     } finally {
       setLoading(false);
     }
   };
+
+  useAutoRefresh(() => loadStories({ background: true }));
 
   const activeStories = stories.filter((s) => !s.isEnded);
   const completedStories = stories.filter((s) => s.isEnded);
