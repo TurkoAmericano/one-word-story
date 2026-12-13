@@ -2,6 +2,10 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET must be set in production');
+}
+
 export const config = {
   port: process.env.PORT || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -31,8 +35,16 @@ export const config = {
 
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
-    max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+    max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '600', 10),
+    authMax: parseInt(process.env.RATE_LIMIT_AUTH_MAX || '20', 10),
+    // On in production only by default, so local and e2e runs are not throttled
+    enabled: process.env.RATE_LIMIT_ENABLED
+      ? process.env.RATE_LIMIT_ENABLED === 'true'
+      : process.env.NODE_ENV === 'production',
   },
+
+  // Number of reverse proxies in front of the app, used to find the client IP
+  trustProxyHops: parseInt(process.env.TRUST_PROXY_HOPS || '1', 10),
 
   adminEmail: process.env.ADMIN_EMAIL || null,
 };

@@ -5,6 +5,7 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     container_name: ows-backend
+    command: ["sh", "-c", "npm run migrate && npm start"]
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?Database URL required}
@@ -21,7 +22,7 @@ services:
       FROM_NAME: ${FROM_NAME:-One Word Story}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
-      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-100}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-600}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
     networks:
       - ows-network
