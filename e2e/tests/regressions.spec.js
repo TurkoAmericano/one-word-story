@@ -59,6 +59,31 @@ test.describe('Email verification link', () => {
   });
 });
 
+test.describe('Failed login', () => {
+  test('shows the error and keeps the form filled in', async ({ page, verifiedUser }) => {
+    await page.goto('/login');
+    await page.fill('#email', verifiedUser.email);
+    await page.fill('#password', 'wrongpassword');
+    await page.click('button[type="submit"]');
+
+    await expect(page.locator('.error')).toHaveText('Invalid credentials');
+    await page.waitForTimeout(1000);
+    await expect(page.locator('.error')).toBeVisible();
+    await expect(page.locator('#email')).toHaveValue(verifiedUser.email);
+  });
+
+  test('an invalid session still goes to the login page', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      localStorage.setItem('token', 'not-a-valid-token');
+      localStorage.setItem('user', JSON.stringify({ username: 'old', emailVerified: true }));
+    });
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login/);
+    expect(await page.evaluate(() => localStorage.getItem('token'))).toBeNull();
+  });
+});
+
 test.describe('Live updates', () => {
   test('show the other player\'s word, turn and ending without a reload', async ({ page, browser, twoUsers, db }) => {
     test.setTimeout(60000);
