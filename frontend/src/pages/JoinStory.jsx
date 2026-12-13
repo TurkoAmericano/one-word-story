@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { publicAPI } from '../services/api';
+import { inviteAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import '../styles/auth.css';
 import '../styles/share-link.css';
@@ -14,7 +14,7 @@ const JoinStory = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    publicAPI.getInvite(token)
+    inviteAPI.getInvite(token)
       .then((response) => setInvite(response.data.invite))
       .catch((err) => setError(err.response?.data?.error || 'Failed to load invitation'));
   }, [token]);
@@ -23,7 +23,7 @@ const JoinStory = () => {
     setError('');
     setJoining(true);
     try {
-      const response = await publicAPI.joinStory(token);
+      const response = await inviteAPI.joinStory(token);
       navigate(`/story/${response.data.storyId}`, { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to join the story');
@@ -35,6 +35,7 @@ const JoinStory = () => {
     return <div className="loading">Loading invitation...</div>;
   }
 
+  const canJoin = invite && !invite.isEnded;
   const returnHere = { from: `/join/${token}` };
 
   return (
@@ -43,7 +44,7 @@ const JoinStory = () => {
         <div className="auth-card">
           {invite ? (
             <>
-              <h1 className="auth-title">{invite.title || 'Join the Story'}</h1>
+              <h1 className="auth-title">Join the Story</h1>
               <p className="auth-subtitle">
                 {invite.creatorUsername || 'A friend'} invited you to write a story together,
                 one word at a time.
@@ -53,15 +54,18 @@ const JoinStory = () => {
             <h1 className="auth-title">Invitation</h1>
           )}
 
+          {invite?.isEnded && (
+            <p className="auth-subtitle">This story has already ended.</p>
+          )}
           {error && <div className="error" style={{ textAlign: 'center' }}>{error}</div>}
 
           <div className="join-actions">
-            {invite && isAuthenticated && (
+            {canJoin && isAuthenticated && (
               <button onClick={handleJoin} className="btn btn-primary" disabled={joining}>
                 {joining ? 'Joining...' : 'Join the Story'}
               </button>
             )}
-            {invite && !isAuthenticated && (
+            {canJoin && !isAuthenticated && (
               <>
                 <Link to="/register" state={returnHere} className="btn btn-primary">
                   Sign Up to Join
@@ -71,7 +75,7 @@ const JoinStory = () => {
                 </Link>
               </>
             )}
-            {!invite && (
+            {!canJoin && (
               <Link to="/" className="btn btn-primary">Go to One Word Story</Link>
             )}
           </div>

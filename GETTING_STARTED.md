@@ -66,14 +66,14 @@ The frontend will be running on http://localhost:5173
 2. **Check Email**: Open http://localhost:8025 to see the verification email
 3. **Verify Email**: Click the verification link in the email
 4. **Create Story**: Click "Create New Story" from the dashboard
-5. **Invite Friends**: Add email addresses to invite participants
+5. **Invite Friends**: Open the story and send your friends its invite link
 6. **Play**: Take turns adding words to build a collaborative story!
 
 ## Testing the Email System
 
 All emails sent by the application are captured by MailHog:
 - Open http://localhost:8025 in your browser
-- You'll see all verification emails and invitations
+- You'll see all verification emails
 - Click on any email to view its content
 - Click links in emails to test the full flow
 

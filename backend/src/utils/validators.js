@@ -85,16 +85,6 @@ export const addWordValidation = [
     }),
 ];
 
-export const inviteValidation = [
-  body('emails')
-    .isArray({ min: 1 })
-    .withMessage('At least one email is required'),
-  body('emails.*')
-    .isEmail()
-    .normalizeEmail()
-    .withMessage('All emails must be valid'),
-];
-
 export const uuidValidation = [
   param('id')
     .isUUID()

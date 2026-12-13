@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import { config } from '../config/env.js';
 
-const { windowMs, max, authMax, enabled } = config.rateLimit;
+const { windowMs, max, authMax, loginMax, enabled } = config.rateLimit;
 
 const createLimiter = (options) => rateLimit({
   windowMs,
@@ -21,7 +21,7 @@ export const authIpLimiter = createLimiter({ limit: authMax });
 // Failed logins per account. This still works if an attacker changes or spoofs
 // their IP address.
 export const loginAccountLimiter = createLimiter({
-  limit: authMax,
+  limit: loginMax,
   keyGenerator: (req) => String(req.body.email).toLowerCase(),
   skipSuccessfulRequests: true,
 });

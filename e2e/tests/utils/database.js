@@ -59,15 +59,6 @@ export async function getVerificationToken(email) {
   return result.rows[0]?.verification_token;
 }
 
-export async function getInvitationToken(email, storyId) {
-  const db = getPool();
-  const result = await db.query(
-    'SELECT token FROM invitations WHERE email = $1 AND story_id = $2',
-    [email, storyId]
-  );
-  return result.rows[0]?.token;
-}
-
 export async function getStory(storyId) {
   const db = getPool();
   const result = await db.query('SELECT * FROM stories WHERE id = $1', [storyId]);

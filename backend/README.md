@@ -194,73 +194,13 @@ Get the story's reusable invite link, creating it if needed (participants only, 
 #### DELETE /api/stories/:id/invite-link
 Turn the invite link off (creator only). The next link will be different.
 
-#### POST /api/stories/:id/publish
-Make a finished story public (creator only). Returns `publicToken`. The page is `/s/<publicToken>`.
+### Invite links
 
-#### DELETE /api/stories/:id/publish
-Make the story private again (creator only). The next link will be different.
+#### GET /api/invites/:token
+See who the invitation is from and whether the story has ended. No authentication.
 
-### Shared links
-
-#### GET /api/public/stories/:token
-Read a public story. No authentication, and no usernames in the response.
-
-#### GET /api/public/invites/:token
-See what an invite link is for. No authentication.
-
-#### POST /api/public/invites/:token/join
-Join the story (requires authentication). A story can have up to 20 participants this way.
-
-#### GET /s/:token and GET /join/:token
-Serve the app's page with a title and description for link previews.
-
-### Invitations
-
-#### POST /api/invitations
-Invite users to a story (requires email verification).
-
-**Request:**
-```json
-{
-  "storyId": "uuid",
-  "emails": ["friend1@example.com", "friend2@example.com"]
-}
-```
-
-**Response:**
-```json
-{
-  "message": "2 invitation(s) sent successfully",
-  "invitations": [
-    {
-      "id": "uuid",
-      "email": "friend1@example.com",
-      "createdAt": "2024-01-08T12:00:00Z",
-      "expiresAt": "2024-01-15T12:00:00Z"
-    }
-  ]
-}
-```
-
-#### GET /api/invitations/:token
-Accept an invitation.
-
-**Response:**
-```json
-{
-  "message": "Successfully joined the story",
-  "story": {
-    "id": "uuid",
-    "title": "Adventure Time"
-  }
-}
-```
-
-#### GET /api/invitations/stories/:id/participants
-Get all participants in a story.
-
-#### GET /api/invitations/stories/:id/pending
-Get pending invitations for a story.
+#### POST /api/invites/:token/join
+Join the story (requires authentication). Returns `storyId`. A story can have up to 20 participants this way.
 
 ## Error Handling
 
@@ -286,7 +226,11 @@ Common HTTP status codes:
 
 Default limits (configurable via .env):
 - Window: 15 minutes
-- Max requests: 100 per window
+- All requests: 5000 per IP address (`RATE_LIMIT_MAX_REQUESTS`)
+- Logins and sign-ups: 60 per IP address (`RATE_LIMIT_AUTH_MAX`)
+- Failed logins: 20 per account (`RATE_LIMIT_LOGIN_MAX`)
+
+These apply in production only. Sign-ups are also limited to 200 a day in total (`MAX_SIGNUPS_PER_DAY`), because each one sends an email.
 
 ## Development
 
@@ -339,8 +283,6 @@ SELECT * FROM story_words ORDER BY word_position;
 - Once ended, no more words can be added
 - Story remains viewable by all participants
 
-### Invitations
-- Tokens expire after 7 days
-- One-time use only
-- Email must match invitation recipient
-- Cannot invite existing participants
+### Invite links
+- Work until the creator turns them off
+- Anyone with the link can join, up to 20 participants

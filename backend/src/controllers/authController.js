@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import pool from '../config/database.js';
+import { config } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { generateToken, generateRandomToken } from '../utils/tokenUtils.js';
 import { sendVerificationEmail } from '../services/emailService.js';
@@ -18,6 +19,14 @@ export const register = async (req, res, next) => {
 
     if (existingUser.rows.length > 0) {
       throw new AppError('Email already registered', 409);
+    }
+
+    const signups = await client.query(
+      "SELECT COUNT(*)::int AS count FROM users WHERE created_at > NOW() - INTERVAL '1 day'"
+    );
+
+    if (signups.rows[0].count >= config.maxSignupsPerDay) {
+      throw new AppError('Sign-ups are full for today. Please try again tomorrow.', 429);
     }
 
     // Hash password

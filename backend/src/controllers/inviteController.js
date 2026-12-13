@@ -1,7 +1,6 @@
 import pool from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { generateLinkToken } from '../utils/tokenUtils.js';
-import { findInvite, findPublicStory } from '../services/sharingService.js';
 
 // Keeps turns moving if an invite link spreads further than intended
 const MAX_PARTICIPANTS = 20;
@@ -59,81 +58,28 @@ export const disableInviteLink = async (req, res, next) => {
   }
 };
 
-export const publishStory = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-
-    const storyResult = await pool.query(
-      `SELECT is_ended,
-              EXISTS (SELECT 1 FROM story_words WHERE story_id = stories.id) AS has_words
-       FROM stories
-       WHERE id = $1 AND created_by = $2`,
-      [id, req.user.id]
-    );
-
-    if (storyResult.rows.length === 0) {
-      throw new AppError('Story not found or you are not the creator', 403);
-    }
-
-    if (!storyResult.rows[0].is_ended || !storyResult.rows[0].has_words) {
-      throw new AppError('Only finished stories can be made public', 400);
-    }
-
-    const result = await pool.query(
-      `UPDATE stories SET public_token = COALESCE(public_token, $2)
-       WHERE id = $1
-       RETURNING public_token`,
-      [id, generateLinkToken()]
-    );
-
-    res.json({ publicToken: result.rows[0].public_token });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const unpublishStory = async (req, res, next) => {
+export const getInvite = async (req, res, next) => {
   try {
     const result = await pool.query(
-      `UPDATE stories SET public_token = NULL
-       WHERE id = $1 AND created_by = $2
-       RETURNING id`,
-      [req.params.id, req.user.id]
+      `SELECT s.is_ended, u.username AS creator_username
+       FROM stories s
+       LEFT JOIN users u ON s.created_by = u.id
+       WHERE s.invite_token = $1`,
+      [req.params.token]
     );
 
     if (result.rows.length === 0) {
-      throw new AppError('Story not found or you are not the creator', 403);
-    }
-
-    res.json({ message: 'Story is private again' });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getPublicStory = async (req, res, next) => {
-  try {
-    const story = await findPublicStory(req.params.token);
-
-    if (!story) {
-      throw new AppError('This story is not available', 404);
-    }
-
-    res.json({ story });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getInvite = async (req, res, next) => {
-  try {
-    const invite = await findInvite(req.params.token);
-
-    if (!invite) {
       throw new AppError('This invite link is no longer active', 404);
     }
 
-    res.json({ invite });
+    // Leaves out the title, so the page can't show a stranger's message
+    const invite = result.rows[0];
+    res.json({
+      invite: {
+        creatorUsername: invite.creator_username,
+        isEnded: invite.is_ended,
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -182,12 +128,6 @@ export const joinStory = async (req, res, next) => {
         `INSERT INTO story_participants (story_id, user_id, turn_order)
          VALUES ($1, $2, $3)`,
         [story.id, userId, nextTurn]
-      );
-
-      // An emailed invitation to the same person is no longer pending
-      await client.query(
-        'UPDATE invitations SET accepted = TRUE WHERE story_id = $1 AND email = $2',
-        [story.id, req.user.email]
       );
     }
 

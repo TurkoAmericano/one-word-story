@@ -1,8 +1,7 @@
+import fs from 'fs';
 import { test, expect } from './fixtures.js';
 import { loginUserViaAPI } from './utils/auth.js';
 import { addParticipant, addWord, createTestStory, createTestUser, getParticipants } from './utils/database.js';
-
-const API = process.env.API_URL || 'http://localhost:3000';
 
 const tokenFor = async (request, user) => {
   const response = await request.post('/api/auth/login', { data: { email: user.email, password: user.password } });
@@ -29,8 +28,9 @@ test.describe('Invite links', () => {
     const guestContext = await browser.newContext();
     const guest = await guestContext.newPage();
     await guest.goto(link);
-    await expect(guest.locator('.auth-card')).toContainText('Group Chat Story');
     await expect(guest.locator('.auth-card')).toContainText(verifiedUser.username);
+    // The title is only shown after joining
+    await expect(guest.locator('body')).not.toContainText('Group Chat Story');
     await guest.click('text=Sign Up to Join');
     await guest.fill('#email', 'guest@test.com');
     await guest.fill('#username', 'guestuser');
@@ -73,7 +73,7 @@ test.describe('Invite links', () => {
       const user = await createTestUser({ email: `joiner${i}@test.com`, username: `joiner${i}` });
       headers.push(await tokenFor(request, { ...user, password: 'password123' }));
     }
-    const joins = await Promise.all(headers.map((h) => request.post(`/api/public/invites/${inviteToken}/join`, { headers: h })));
+    const joins = await Promise.all(headers.map((h) => request.post(`/api/invites/${inviteToken}/join`, { headers: h })));
     expect(joins.map((join) => join.status())).toEqual([200, 200, 200, 200, 200]);
     expect((await getParticipants(story.id)).map((p) => p.turn_order)).toEqual([0, 1, 2, 3, 4, 5]);
   });
@@ -94,85 +94,61 @@ test.describe('Invite links', () => {
     page.once('dialog', (dialog) => dialog.accept());
     await page.click('text=Turn off this link');
     await expect(page.locator('button:has-text("Get Invite Link")')).toBeVisible();
-    expect((await request.post(`/api/public/invites/${token}/join`, { headers: outsider })).status()).toBe(404);
+    expect((await request.post(`/api/invites/${token}/join`, { headers: outsider })).status()).toBe(404);
     await page.goto(link);
     await expect(page.locator('.error')).toContainText('no longer active');
   });
 });
 
-test.describe('Public stories', () => {
-  test('can be read without an account and leave out usernames', async ({ page, browser, request, twoUsers, db }) => {
+test.describe('Finished stories', () => {
+  test('can be downloaded as a picture and copied by any participant', async ({ page, context, twoUsers, db }) => {
     const { user1, user2 } = twoUsers;
-    const story = await createFinishedStory(db, user1, user2);
-    await loginUserViaAPI(page, user1);
-    await page.goto(`/story/${story.id}`);
-    await page.click('button:has-text("Make Public")');
-    const link = await page.getByLabel('Public story link').inputValue();
-
-    const visitorContext = await browser.newContext();
-    const visitor = await visitorContext.newPage();
-    await visitor.goto(link);
-    await expect(visitor.locator('.story-text')).toHaveText('Once upon');
-    await expect(visitor.locator('.public-story-credit')).toContainText('2 people');
-    const body = await (await request.get(`/api/public/stories/${link.split('/').pop()}`)).text();
-    for (const secret of [user1.username, user2.username, user1.email, user1.id, story.id]) {
-      expect(body).not.toContain(secret);
-    }
-    await visitor.click('text=Start Your Own Story');
-    await expect(visitor).toHaveURL(/\/register/);
-
-    page.once('dialog', (dialog) => dialog.accept());
-    await page.click('text=Make private again');
-    await expect(page.locator('button:has-text("Make Public")')).toBeVisible();
-    await visitor.goto(link);
-    await expect(visitor.locator('text=This story is not available')).toBeVisible();
-    await visitorContext.close();
-  });
-
-  test('can only be published by the creator, once finished', async ({ page, request, twoUsers, db }) => {
-    const { user1, user2 } = twoUsers;
-    const finished = await createFinishedStory(db, user1, user2);
-    expect((await request.post(`/api/stories/${finished.id}/publish`, { headers: await tokenFor(request, user2) })).status()).toBe(403);
-    const unfinished = await createTestStory(user1.id);
-    await addWord(unfinished.id, user1.id, 'Once', 0);
-    expect((await request.post(`/api/stories/${unfinished.id}/publish`, { headers: await tokenFor(request, user1) })).status()).toBe(400);
-
+    const story = await createFinishedStory(db, user1, user2, 'Picture Story');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await loginUserViaAPI(page, user2);
-    await page.goto(`/story/${finished.id}`);
-    await expect(page.locator('.story-ended-message')).toBeVisible();
-    await expect(page.locator('button:has-text("Make Public")')).toHaveCount(0);
+    await page.goto(`/story/${story.id}`);
+
+    const downloading = page.waitForEvent('download');
+    await page.click('button:has-text("Download Picture")');
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe('one-word-story.png');
+    const file = fs.readFileSync(await download.path());
+    expect(file.subarray(1, 4).toString()).toBe('PNG');
+    expect(file.readUInt32BE(16)).toBe(1080);
+
+    await page.click('button:has-text("Copy Text")');
+    await expect(page.locator('button:has-text("Copied!")')).toBeVisible();
+    // Windows changes the line endings
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied.replace(/\r\n/g, '\n')).toBe('Picture Story\n\nOnce upon');
   });
 });
 
-test.describe('Link previews', () => {
-  test('describe the story or invitation, with special characters made safe', async ({ request, twoUsers, db }) => {
-    const { user1, user2 } = twoUsers;
-    const headers = await tokenFor(request, user1);
-    const title = '<script>alert("x")</script> & $& $1';
-    const story = await createFinishedStory(db, user1, user2, title);
-    const { publicToken } = await (await request.post(`/api/stories/${story.id}/publish`, { headers })).json();
-    const response = await request.get(`${API}/s/${publicToken}`);
-    const html = await response.text();
-    expect(html).toContain('<meta property="og:title" content="&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; $&amp; $1" />');
-    expect(html).toContain('<meta property="og:description" content="Once upon" />');
-    expect(html).toContain('/og-image.jpg');
-    expect(html).not.toContain('alert("x")');
-    expect(html).toContain('id="root"');
-    expect(html.match(/<title>/g)).toHaveLength(1);
-    expect(response.headers()['content-security-policy']).toBeUndefined();
-
-    const open = await createTestStory(user1.id, 'Open Story');
-    const { inviteToken } = await (await request.post(`/api/stories/${open.id}/invite-link`, { headers })).json();
-    const invite = await (await request.get(`${API}/join/${inviteToken}`)).text();
-    expect(invite).toContain(`${user1.username} invited you to write a story`);
-    expect(invite).toContain('Open Story');
+test.describe('Abuse limits', () => {
+  test('invitations can no longer be sent by email', async ({ request, verifiedUser }) => {
+    const story = await createTestStory(verifiedUser.id);
+    const response = await request.post('/api/invitations', {
+      headers: await tokenFor(request, verifiedUser),
+      data: { storyId: story.id, emails: ['someone@test.com'] },
+    });
+    expect(response.status()).toBe(404);
   });
 
-  test('fall back to the general one for unknown links', async ({ request }) => {
-    const response = await request.get(`${API}/s/unknown`);
-    expect(response.status()).toBe(200);
-    const html = await response.text();
-    expect(html).toContain('<meta property="og:title" content="One Word Story" />');
-    expect(html).toContain('id="root"');
+  test('sign-ups stop at the daily limit', async ({ page, db }) => {
+    await db.query(
+      `INSERT INTO users (email, username, password_hash)
+       SELECT 'bulk' || n || '@test.com', 'bulk' || n, 'x' FROM generate_series(1, 200) n`
+    );
+    await page.goto('/register');
+    await page.fill('#email', 'late@test.com');
+    await page.fill('#username', 'lateuser');
+    await page.fill('#password', 'password123');
+    await page.fill('#confirmPassword', 'password123');
+    await page.click('button[type="submit"]');
+    await expect(page.locator('.error')).toContainText('full for today');
+
+    await db.query("UPDATE users SET created_at = NOW() - INTERVAL '25 hours' WHERE email = 'bulk1@test.com'");
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 });

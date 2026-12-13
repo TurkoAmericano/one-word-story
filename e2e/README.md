@@ -77,7 +77,7 @@ e2e/
 │   ├── auth.spec.js        # Authentication tests
 │   ├── story-management.spec.js  # Story CRUD tests
 │   ├── turn-gameplay.spec.js     # Turn-based gameplay tests
-│   ├── invitations.spec.js       # Invitation system tests
+│   ├── sharing.spec.js           # Invite links and sharing tests
 │   ├── admin.spec.js             # Admin functionality tests
 │   └── edge-cases.spec.js        # Edge cases and error handling
 ```
@@ -109,13 +109,11 @@ e2e/
 - Ending stories
 - Turn indicator display
 
-### Invitation Tests (`invitations.spec.js`)
-- Sending invitations
-- Accepting invitations
-- Expired/invalid invitation handling
-- Email mismatch detection
-- Redirect preservation for unauthenticated users
-- Pending invitation display
+### Sharing Tests (`sharing.spec.js`)
+- Joining from an invite link, by signing up or logging in
+- Turning a link off
+- Downloading a finished story as a picture
+- Daily sign-up limit
 
 ### Admin Tests (`admin.spec.js`)
 - Admin access control

@@ -1,32 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { storyAPI, invitationAPI } from '../services/api';
+import { storyAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import '../styles/create-story.css';
 
 const CreateStory = () => {
   const [title, setTitle] = useState('');
   const [initialWord, setInitialWord] = useState('');
-  const [emails, setEmails] = useState(['']);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const { user } = useAuth();
   const navigate = useNavigate();
-
-  const handleAddEmail = () => {
-    setEmails([...emails, '']);
-  };
-
-  const handleRemoveEmail = (index) => {
-    setEmails(emails.filter((_, i) => i !== index));
-  };
-
-  const handleEmailChange = (index, value) => {
-    const newEmails = [...emails];
-    newEmails[index] = value;
-    setEmails(newEmails);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,24 +31,7 @@ const CreateStory = () => {
         initialWord: initialWord.trim() || undefined,
       });
 
-      const storyId = storyResponse.data.story.id;
-
-      // Send invitations if any emails provided
-      const validEmails = emails.filter((email) => email.trim() !== '');
-
-      if (validEmails.length > 0) {
-        try {
-          await invitationAPI.createInvitations({
-            storyId,
-            emails: validEmails,
-          });
-        } catch (inviteError) {
-          console.error('Failed to send invitations:', inviteError);
-          // Don't fail the whole operation if invitations fail
-        }
-      }
-
-      navigate(`/story/${storyId}`);
+      navigate(`/story/${storyResponse.data.story.id}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create story');
     } finally {
@@ -115,43 +83,9 @@ const CreateStory = () => {
               </small>
             </div>
 
-            <div className="form-group">
-              <label>Invite Participants (Optional)</label>
-              <p className="input-hint">
-                Invite friends via email. They'll receive an invitation link.
-              </p>
-
-              <div className="email-list">
-                {emails.map((email, index) => (
-                  <div key={index} className="email-input-row">
-                    <input
-                      type="email"
-                      className="input"
-                      value={email}
-                      onChange={(e) => handleEmailChange(index, e.target.value)}
-                      placeholder="friend@example.com"
-                    />
-                    {emails.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveEmail(index)}
-                        className="btn btn-danger btn-sm"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleAddEmail}
-                className="btn btn-outline btn-sm"
-              >
-                + Add Another Email
-              </button>
-            </div>
+            <p className="input-hint">
+              Next, you'll get a link to send to your friends.
+            </p>
 
             {error && <div className="error">{error}</div>}
 

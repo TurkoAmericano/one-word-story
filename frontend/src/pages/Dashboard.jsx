@@ -49,8 +49,8 @@ const Dashboard = () => {
             {!user?.emailVerified && (
               <div className="verification-notice">
                 <p>
-                  Please check your email and verify your account to create stories and send
-                  invitations.
+                  Please check your email and verify your account to create stories and invite
+                  friends.
                 </p>
               </div>
             )}

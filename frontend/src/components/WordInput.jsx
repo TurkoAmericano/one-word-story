@@ -74,7 +74,7 @@ const WordInput = ({ onAddWord, onEndStory, isYourTurn, isEnded, canEnd, partici
             Waiting for participants to join...
           </p>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-            You need at least one other participant to continue the story. Send your friends the invite link above, or invite them by email.
+            You need at least one other participant to continue the story. Send your friends the invite link above.
           </p>
         </div>
       </div>

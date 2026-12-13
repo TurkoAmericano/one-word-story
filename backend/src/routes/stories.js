@@ -7,12 +7,7 @@ import {
   endStory,
   deleteStory,
 } from '../controllers/storyController.js';
-import {
-  createInviteLink,
-  disableInviteLink,
-  publishStory,
-  unpublishStory,
-} from '../controllers/sharingController.js';
+import { createInviteLink, disableInviteLink } from '../controllers/inviteController.js';
 import { authenticate, requireEmailVerification } from '../middleware/auth.js';
 import {
   validate,
@@ -53,10 +48,6 @@ router.post('/:id/end', validate(uuidValidation), endStory);
 // Reusable invite link (participants can create it, only the creator can turn it off)
 router.post('/:id/invite-link', requireEmailVerification, validate(uuidValidation), createInviteLink);
 router.delete('/:id/invite-link', validate(uuidValidation), disableInviteLink);
-
-// Public page for a finished story (creator only)
-router.post('/:id/publish', validate(uuidValidation), publishStory);
-router.delete('/:id/publish', validate(uuidValidation), unpublishStory);
 
 // Delete story (creator only)
 router.delete('/:id', validate(uuidValidation), deleteStory);

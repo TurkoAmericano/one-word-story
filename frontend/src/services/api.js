@@ -56,23 +56,12 @@ export const storyAPI = {
   deleteStory: (storyId) => api.delete(`/stories/${storyId}`),
   createInviteLink: (storyId) => api.post(`/stories/${storyId}/invite-link`),
   disableInviteLink: (storyId) => api.delete(`/stories/${storyId}/invite-link`),
-  publishStory: (storyId) => api.post(`/stories/${storyId}/publish`),
-  unpublishStory: (storyId) => api.delete(`/stories/${storyId}/publish`),
 };
 
-// Shared link endpoints
-export const publicAPI = {
-  getStory: (token) => api.get(`/public/stories/${token}`),
-  getInvite: (token) => api.get(`/public/invites/${token}`),
-  joinStory: (token) => api.post(`/public/invites/${token}/join`),
-};
-
-// Invitation endpoints
-export const invitationAPI = {
-  createInvitations: (data) => api.post('/invitations', data),
-  acceptInvitation: (token) => api.get(`/invitations/${token}`),
-  getParticipants: (storyId) => api.get(`/invitations/stories/${storyId}/participants`),
-  getPendingInvitations: (storyId) => api.get(`/invitations/stories/${storyId}/pending`),
+// Invite link endpoints
+export const inviteAPI = {
+  getInvite: (token) => api.get(`/invites/${token}`),
+  joinStory: (token) => api.post(`/invites/${token}/join`),
 };
 
 // Admin endpoints

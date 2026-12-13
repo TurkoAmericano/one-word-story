@@ -57,7 +57,7 @@ const Landing = () => {
         <div className="how-it-works">
           <h2>How It Works</h2>
           <ol className="steps">
-            <li>Create a new story and invite your friends with a link or by email</li>
+            <li>Create a new story and send your friends the invite link</li>
             <li>Wait for your turn and add one word to the story</li>
             <li>Watch as the story unfolds with each contribution</li>
             <li>When someone feels it's complete, they can end the story</li>

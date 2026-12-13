@@ -42,7 +42,7 @@ Frontend will run on `http://localhost:5173`
 
 ### 4. View test emails
 
-Open `http://localhost:8025` in your browser to see all emails sent by the application (invitations, verifications, etc.)
+Open `http://localhost:8025` in your browser to see all emails sent by the application (such as verification emails)
 
 ## Project Structure
 

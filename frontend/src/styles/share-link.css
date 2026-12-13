@@ -28,45 +28,6 @@
   cursor: pointer;
 }
 
-.share-divider {
-  margin: 24px 0 14px;
-  padding-top: 20px;
-  border-top: 1px dashed var(--border-color);
-  color: var(--text-secondary);
-  font-size: 15px;
-}
-
-.public-story {
-  min-height: calc(100vh - 80px);
-  padding: 40px 0;
-}
-
-.public-story .container {
-  max-width: 760px;
-}
-
-.public-story-credit {
-  color: var(--text-secondary);
-  text-align: center;
-  position: relative;
-  z-index: 1;
-}
-
-.public-story-invite {
-  text-align: center;
-  padding: 12px 0 24px;
-}
-
-.public-story-invite h3 {
-  font-size: 22px;
-  margin-bottom: 6px;
-}
-
-.public-story-invite p {
-  color: var(--text-secondary);
-  margin-bottom: 20px;
-}
-
 .join-actions {
   display: flex;
   flex-direction: column;

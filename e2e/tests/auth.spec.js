@@ -181,6 +181,8 @@ test.describe('Authentication - Email Verification', () => {
     // Should show success message
     await expect(page.locator('text=verified')).toBeVisible({ timeout: 10000 });
 
+    await expect(page.locator('.success')).toContainText('Email verified successfully');
+
     // User should be verified in database
     const user = await getUser('verify@test.com');
     expect(user.email_verified).toBe(true);
@@ -215,8 +217,8 @@ test.describe('Authentication - Protected Routes', () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test('should redirect to login when accessing accept-invite without auth', async ({ page }) => {
-    await page.goto('/accept-invite/some-token');
+  test('should redirect to login when creating a story without auth', async ({ page }) => {
+    await page.goto('/create');
     await expect(page).toHaveURL(/\/login/);
   });
 

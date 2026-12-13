@@ -9,9 +9,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import StoryView from './pages/StoryView';
 import CreateStory from './pages/CreateStory';
-import AcceptInvite from './pages/AcceptInvite';
 import JoinStory from './pages/JoinStory';
-import PublicStory from './pages/PublicStory';
 import VerifyEmail from './pages/VerifyEmail';
 import AdminDashboard from './pages/AdminDashboard';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -86,7 +84,6 @@ function AppRoutes() {
         />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/join/:token" element={<JoinStory />} />
-        <Route path="/s/:token" element={<PublicStory />} />
         <Route
           path="/dashboard"
           element={
@@ -108,14 +105,6 @@ function AppRoutes() {
           element={
             <PrivateRoute>
               <CreateStory />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/accept-invite/:token"
-          element={
-            <PrivateRoute>
-              <AcceptInvite />
             </PrivateRoute>
           }
         />

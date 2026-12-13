@@ -22,7 +22,7 @@ services:
       FROM_NAME: ${FROM_NAME:-One Word Story}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
-      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-600}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-5000}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
     networks:
       - ows-network
