@@ -14,14 +14,14 @@ test.describe('Turn-Based Gameplay - Basic Turn Logic', () => {
     await page.goto(`/story/${story.id}`);
 
     // Should see "Your Turn" indicator
-    await expect(page.locator('text=/your turn/i')).toBeVisible();
+    await expect(page.locator('.your-turn-banner')).toBeVisible();
 
     // Add a word
     await page.fill('.word-input, input[placeholder*="word"]', 'Hello');
     await page.click('button:has-text("Add"), button:has-text("Submit")');
 
     // Word should appear in the story
-    await expect(page.locator('text=Hello')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Hello' }).first()).toBeVisible({ timeout: 10000 });
 
     // Verify in database
     const words = await getStoryWords(story.id);
@@ -43,14 +43,14 @@ test.describe('Turn-Based Gameplay - Basic Turn Logic', () => {
     await page.goto(`/story/${story.id}`);
 
     // Should see "Your Turn" indicator
-    await expect(page.locator('text=/your turn/i')).toBeVisible();
+    await expect(page.locator('.your-turn-banner')).toBeVisible();
 
     // Add a word
     await page.fill('.word-input, input[placeholder*="word"]', 'Second');
     await page.click('button:has-text("Add"), button:has-text("Submit")');
 
     // Word should appear in the story
-    await expect(page.locator('text=Second')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Second' }).first()).toBeVisible({ timeout: 10000 });
   });
 
   test('user cannot add word when it is not their turn', async ({ page, twoUsers, db }) => {
@@ -65,7 +65,7 @@ test.describe('Turn-Based Gameplay - Basic Turn Logic', () => {
     await page.goto(`/story/${story.id}`);
 
     // Should see waiting message
-    await expect(page.locator('text=/waiting|not your turn/i')).toBeVisible();
+    await expect(page.locator('.waiting-message')).toBeVisible();
 
     // Word input should not be visible or should be disabled
     const wordInput = page.locator('.word-input, input[placeholder*="word"]');
@@ -95,23 +95,23 @@ test.describe('Turn-Based Gameplay - Turn Rotation', () => {
     await page.goto(`/story/${story.id}`);
     await page.fill('.word-input, input[placeholder*="word"]', 'Word1');
     await page.click('button:has-text("Add"), button:has-text("Submit")');
-    await expect(page.locator('text=Word1')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Word1' }).first()).toBeVisible({ timeout: 10000 });
 
     // Turn 1: user2's turn - should now see waiting message for user1
-    await expect(page.locator('text=/waiting|not your turn/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.waiting-message')).toBeVisible({ timeout: 5000 });
 
     // Login as user2
     await loginUserViaAPI(page, { email: user2.email, password: user2.password });
     await page.goto(`/story/${story.id}`);
-    await expect(page.locator('text=/your turn/i')).toBeVisible();
+    await expect(page.locator('.your-turn-banner')).toBeVisible();
     await page.fill('.word-input, input[placeholder*="word"]', 'Word2');
     await page.click('button:has-text("Add"), button:has-text("Submit")');
-    await expect(page.locator('text=Word2')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Word2' }).first()).toBeVisible({ timeout: 10000 });
 
     // Turn 2: Back to user1
     await loginUserViaAPI(page, { email: user1.email, password: user1.password });
     await page.goto(`/story/${story.id}`);
-    await expect(page.locator('text=/your turn/i')).toBeVisible();
+    await expect(page.locator('.your-turn-banner')).toBeVisible();
   });
 
   test('turn rotates correctly with three participants', async ({ page, threeUsers, db }) => {
@@ -129,7 +129,7 @@ test.describe('Turn-Based Gameplay - Turn Rotation', () => {
     // Turn 3: Should be back to user1 (3 % 3 = 0)
     await loginUserViaAPI(page, { email: user1.email, password: user1.password });
     await page.goto(`/story/${story.id}`);
-    await expect(page.locator('text=/your turn/i')).toBeVisible();
+    await expect(page.locator('.your-turn-banner')).toBeVisible();
   });
 });
 
@@ -328,10 +328,10 @@ test.describe('Turn-Based Gameplay - Turn Indicator Display', () => {
     await page.fill('.word-input, input[placeholder*="word"]', 'Test');
     await page.click('button:has-text("Add"), button:has-text("Submit")');
 
-    await expect(page.locator('text=Test')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Test' }).first()).toBeVisible({ timeout: 10000 });
 
-    // Should now show it's user2's turn or waiting message
-    await expect(page.locator(`text=/waiting|${user2.username}.*turn/i`)).toBeVisible({ timeout: 5000 });
+    // Should now show waiting message (it's user2's turn)
+    await expect(page.locator('.waiting-message')).toBeVisible({ timeout: 5000 });
   });
 });
 

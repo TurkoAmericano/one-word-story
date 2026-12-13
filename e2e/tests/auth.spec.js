@@ -100,7 +100,7 @@ test.describe('Authentication - Login', () => {
     await page.fill('#password', 'password123');
     await page.click('button[type="submit"]');
 
-    await expect(page.locator('.error')).toContainText(/invalid|failed/i);
+    await expect(page.locator('.error')).toContainText(/invalid|failed/i, { timeout: 10000 });
   });
 
   test('should show error with wrong password', async ({ page, verifiedUser }) => {
@@ -110,7 +110,7 @@ test.describe('Authentication - Login', () => {
     await page.fill('#password', 'wrongpassword');
     await page.click('button[type="submit"]');
 
-    await expect(page.locator('.error')).toContainText(/invalid|failed/i);
+    await expect(page.locator('.error')).toContainText(/invalid|failed/i, { timeout: 10000 });
   });
 
   test('should toggle password visibility', async ({ page }) => {

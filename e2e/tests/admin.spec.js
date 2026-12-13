@@ -43,8 +43,8 @@ test.describe('Admin - User Management', () => {
     await page.goto('/admin');
 
     // Should see user list
-    await expect(page.locator('text=listuser1')).toBeVisible();
-    await expect(page.locator('text=listuser2')).toBeVisible();
+    await expect(page.locator('main').locator('text=listuser1').first()).toBeVisible();
+    await expect(page.locator('main').locator('text=listuser2').first()).toBeVisible();
   });
 
   test('admin can see user email verification status', async ({ page, adminUser, db }) => {
@@ -83,7 +83,7 @@ test.describe('Admin - User Management', () => {
       }
 
       // User should be removed
-      await expect(page.locator('text=deletemeuser')).not.toBeVisible({ timeout: 10000 });
+      await expect(page.locator('main').locator('text=deletemeuser')).not.toBeVisible({ timeout: 10000 });
 
       // Verify in database
       const deletedUser = await getUser('deleteme@test.com');
