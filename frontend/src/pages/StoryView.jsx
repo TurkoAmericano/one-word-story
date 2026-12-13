@@ -4,6 +4,8 @@ import { storyAPI, invitationAPI } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import useAutoRefresh from '../hooks/useAutoRefresh';
 import StoryBoard from '../components/StoryBoard';
+import InviteLink from '../components/InviteLink';
+import PublishStory from '../components/PublishStory';
 import WordInput from '../components/WordInput';
 import '../styles/story-view.css';
 
@@ -184,9 +186,18 @@ const StoryView = () => {
           </div>
         )}
 
-        {showInviteForm && (
+        {!story.isEnded && !showInviteForm && story.participantCount < 2 && (
+          <div className="invite-form-card">
+            <h3>Invite Your Friends</h3>
+            <InviteLink storyId={id} isCreator={isCreator} />
+          </div>
+        )}
+
+        {showInviteForm && !story.isEnded && (
           <div className="invite-form-card">
             <h3>Invite More Participants</h3>
+            <InviteLink storyId={id} isCreator={isCreator} />
+            <p className="share-divider">Or send an invitation by email</p>
             <form onSubmit={handleSendInvites}>
               <div className="email-list">
                 {inviteEmails.map((email, index) => (
@@ -237,6 +248,10 @@ const StoryView = () => {
         )}
 
         <StoryBoard story={story} />
+
+        {story.isEnded && story.wordCount > 0 && (
+          <PublishStory story={story} isCreator={isCreator} onChange={loadStory} />
+        )}
 
         <WordInput
           onAddWord={handleAddWord}

@@ -1,0 +1,75 @@
+.share-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.share-link .input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.share-hint {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.share-off {
+  margin-top: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger-color);
+  font-family: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.share-divider {
+  margin: 24px 0 14px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border-color);
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.public-story {
+  min-height: calc(100vh - 80px);
+  padding: 40px 0;
+}
+
+.public-story .container {
+  max-width: 760px;
+}
+
+.public-story-credit {
+  color: var(--text-secondary);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.public-story-invite {
+  text-align: center;
+  padding: 12px 0 24px;
+}
+
+.public-story-invite h3 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.public-story-invite p {
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.join-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}

@@ -98,6 +98,7 @@ foreach ($name in 'ows-database-url', 'ows-smtp-pass', 'ows-jwt-secret') {
 
 Write-Host "`n== Building and deploying the frontend"
 $env:VITE_API_URL = '/api'
+$env:VITE_SITE_URL = $siteUrl
 $env:VITE_ADMIN_EMAIL = $settings['ADMIN_EMAIL']
 Push-Location (Join-Path $RepoRoot 'frontend')
 try {

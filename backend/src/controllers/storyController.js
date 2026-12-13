@@ -143,6 +143,7 @@ export const getStory = async (req, res, next) => {
         s.ended_at,
         s.created_at,
         s.created_by,
+        s.public_token,
         creator.username as creator_username,
         ender.username as ender_username
        FROM stories s
@@ -208,6 +209,7 @@ export const getStory = async (req, res, next) => {
         title: story.title,
         isEnded: story.is_ended,
         endedAt: story.ended_at,
+        publicToken: story.public_token,
         createdAt: story.created_at,
         createdBy: {
           id: story.created_by,

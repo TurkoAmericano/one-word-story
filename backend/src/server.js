@@ -9,6 +9,8 @@ import authRoutes from './routes/auth.js';
 import storyRoutes from './routes/stories.js';
 import invitationRoutes from './routes/invitations.js';
 import adminRoutes from './routes/admin.js';
+import publicRoutes from './routes/public.js';
+import linkPreviewRoutes from './routes/linkPreviews.js';
 
 const app = express();
 
@@ -45,6 +47,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/invitations', invitationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/public', publicRoutes);
+
+// Shared links, which need their own previews
+app.use(['/s', '/join'], apiLimiter);
+app.use(linkPreviewRoutes);
 
 // 404 handler
 app.use((req, res) => {

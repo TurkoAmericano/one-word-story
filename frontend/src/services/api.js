@@ -54,6 +54,17 @@ export const storyAPI = {
   addWord: (storyId, word) => api.post(`/stories/${storyId}/words`, { word }),
   endStory: (storyId) => api.post(`/stories/${storyId}/end`),
   deleteStory: (storyId) => api.delete(`/stories/${storyId}`),
+  createInviteLink: (storyId) => api.post(`/stories/${storyId}/invite-link`),
+  disableInviteLink: (storyId) => api.delete(`/stories/${storyId}/invite-link`),
+  publishStory: (storyId) => api.post(`/stories/${storyId}/publish`),
+  unpublishStory: (storyId) => api.delete(`/stories/${storyId}/publish`),
+};
+
+// Shared link endpoints
+export const publicAPI = {
+  getStory: (token) => api.get(`/public/stories/${token}`),
+  getInvite: (token) => api.get(`/public/invites/${token}`),
+  joinStory: (token) => api.post(`/public/invites/${token}/join`),
 };
 
 // Invitation endpoints

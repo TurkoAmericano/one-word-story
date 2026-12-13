@@ -188,6 +188,32 @@ End a story (must be your turn).
 #### DELETE /api/stories/:id
 Delete a story (creator only).
 
+#### POST /api/stories/:id/invite-link
+Get the story's reusable invite link, creating it if needed (participants only, requires email verification). Returns `inviteToken`. The link is `/join/<inviteToken>`.
+
+#### DELETE /api/stories/:id/invite-link
+Turn the invite link off (creator only). The next link will be different.
+
+#### POST /api/stories/:id/publish
+Make a finished story public (creator only). Returns `publicToken`. The page is `/s/<publicToken>`.
+
+#### DELETE /api/stories/:id/publish
+Make the story private again (creator only). The next link will be different.
+
+### Shared links
+
+#### GET /api/public/stories/:token
+Read a public story. No authentication, and no usernames in the response.
+
+#### GET /api/public/invites/:token
+See what an invite link is for. No authentication.
+
+#### POST /api/public/invites/:token/join
+Join the story (requires authentication). A story can have up to 20 participants this way.
+
+#### GET /s/:token and GET /join/:token
+Serve the app's page with a title and description for link previews.
+
 ### Invitations
 
 #### POST /api/invitations
