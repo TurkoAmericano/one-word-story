@@ -4,12 +4,15 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { config } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { apiLimiter } from './middleware/rateLimit.js';
 import authRoutes from './routes/auth.js';
 import storyRoutes from './routes/stories.js';
 import invitationRoutes from './routes/invitations.js';
 import adminRoutes from './routes/admin.js';
 
 const app = express();
+
+app.set('trust proxy', config.trustProxyHops);
 
 // Security middleware
 app.use(helmet());
@@ -37,6 +40,7 @@ app.get('/health', (req, res) => {
 });
 
 // API routes
+app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/invitations', invitationRoutes);

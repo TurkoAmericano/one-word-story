@@ -14,7 +14,7 @@ test.describe('Story Creation', () => {
     await expect(page).toHaveURL(/\/story\//, { timeout: 10000 });
 
     // Story title should be visible
-    await expect(page.locator('text=My Adventure Story')).toBeVisible();
+    await expect(page.locator('h2:has-text("My Adventure Story")')).toBeVisible();
   });
 
   test('verified user can create a story with title and first word', async ({ page, verifiedUser }) => {
@@ -22,13 +22,13 @@ test.describe('Story Creation', () => {
     await page.goto('/create');
 
     await page.fill('input[name="title"], #title', 'Once Upon a Time');
-    await page.fill('input[name="firstWord"], #firstWord', 'Once');
+    await page.fill('input[name="initialWord"], #initialWord', 'Once');
     await page.click('button[type="submit"]');
 
     await expect(page).toHaveURL(/\/story\//, { timeout: 10000 });
 
     // First word should be displayed
-    await expect(page.locator('text=Once')).toBeVisible();
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'Once' }).first()).toBeVisible();
   });
 
   test('unverified user cannot create a story', async ({ page, unverifiedUser }) => {
@@ -71,7 +71,7 @@ test.describe('Story Dashboard Display', () => {
     await loginUserViaAPI(page, { email: verifiedUser.email, password: verifiedUser.password });
     await page.goto('/dashboard');
 
-    await expect(page.locator('text=Dashboard Test Story')).toBeVisible();
+    await expect(page.locator('.story-card, .story-item').filter({ hasText: 'Dashboard Test Story' }).first()).toBeVisible();
   });
 
   test('should categorize stories correctly - Your Turn', async ({ page, twoUsers, db }) => {
@@ -91,7 +91,7 @@ test.describe('Story Dashboard Display', () => {
     await page.goto('/dashboard');
 
     // Should appear in "Your Turn" section
-    await expect(page.locator('text=Your Turn Story')).toBeVisible();
+    await expect(page.locator('.story-card, .story-item').filter({ hasText: 'Your Turn Story' }).first()).toBeVisible();
   });
 
   test('should show empty state when no stories', async ({ page, verifiedUser }) => {
@@ -110,7 +110,7 @@ test.describe('Story View', () => {
     await loginUserViaAPI(page, { email: verifiedUser.email, password: verifiedUser.password });
     await page.goto(`/story/${story.id}`);
 
-    await expect(page.locator('text=View Test Story')).toBeVisible();
+    await expect(page.locator('h2:has-text("View Test Story")')).toBeVisible();
   });
 
   test('should display story words in order', async ({ page, verifiedUser, db }) => {
@@ -147,9 +147,9 @@ test.describe('Story View', () => {
     await loginUserViaAPI(page, { email: user1.email, password: user1.password });
     await page.goto(`/story/${story.id}`);
 
-    // Both usernames should be visible
-    await expect(page.locator(`text=${user1.username}`)).toBeVisible();
-    await expect(page.locator(`text=${user2.username}`)).toBeVisible();
+    // Both usernames should be visible in the participant list
+    await expect(page.locator('.participant-name, .participants').filter({ hasText: user1.username }).first()).toBeVisible();
+    await expect(page.locator('.participant-name, .participants').filter({ hasText: user2.username }).first()).toBeVisible();
   });
 
   test('non-participant cannot view story', async ({ page, twoUsers }) => {
@@ -259,6 +259,6 @@ test.describe('Ended Stories', () => {
     await page.goto('/dashboard');
 
     // Story should be visible in completed section
-    await expect(page.locator('text=Completed Story Test')).toBeVisible();
+    await expect(page.locator('.story-card, .story-item').filter({ hasText: 'Completed Story Test' }).first()).toBeVisible();
   });
 });

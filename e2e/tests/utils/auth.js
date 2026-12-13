@@ -35,6 +35,8 @@ export async function loginUserViaAPI(page, { email, password }) {
   const data = await response.json();
 
   if (response.ok()) {
+    // Navigate to the app first so we can access localStorage
+    await page.goto('/');
     await page.evaluate(({ token, user }) => {
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
@@ -98,6 +100,10 @@ export async function expectOnDashboard(page) {
  * Set authenticated state directly in localStorage
  */
 export async function setAuthState(page, { token, user }) {
+  // Ensure we're on a page that allows localStorage access
+  if (page.url() === 'about:blank') {
+    await page.goto('/');
+  }
   await page.evaluate(({ token, user }) => {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));

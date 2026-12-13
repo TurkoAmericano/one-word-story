@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install production dependencies only
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Copy source code
 COPY . .
@@ -14,5 +14,7 @@ COPY . .
 # Expose port
 EXPOSE 3000
 
-# Run migrations and start server
-CMD ["sh", "-c", "npm run migrate && npm start"]
+USER node
+
+# Migrations are a separate step (npm run migrate) so cold starts stay fast
+CMD ["node", "src/server.js"]

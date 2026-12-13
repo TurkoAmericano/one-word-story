@@ -91,7 +91,7 @@ test.describe('Edge Cases - Concurrent Actions', () => {
     await page.waitForTimeout(2000);
 
     // Only one word should be added (the first one)
-    await expect(page.locator('text=First')).toBeVisible();
+    await expect(page.locator('.story-text, .word-text').filter({ hasText: 'First' }).first()).toBeVisible();
   });
 });
 
@@ -133,7 +133,7 @@ test.describe('Edge Cases - Input Validation', () => {
 
     // Should show validation error or not submit
     await page.waitForTimeout(1000);
-    await expect(page.locator('text=/your turn/i')).toBeVisible(); // Still user's turn
+    await expect(page.locator('.your-turn-banner')).toBeVisible(); // Still user's turn
   });
 
   test('XSS attempt in word is sanitized', async ({ page, twoUsers, db }) => {

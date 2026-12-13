@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import pg from 'pg';
 
 const { Pool } = pg;
@@ -29,7 +30,8 @@ export async function cleanDatabase() {
 
 export async function createTestUser({ email, username, password = 'password123', emailVerified = true }) {
   const db = getPool();
-  const bcrypt = await import('bcryptjs');
+  const bcryptModule = await import('bcryptjs');
+  const bcrypt = bcryptModule.default;
   const passwordHash = await bcrypt.hash(password, 10);
 
   const result = await db.query(

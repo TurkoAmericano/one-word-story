@@ -82,14 +82,38 @@ See `/backend/README.md` for detailed API endpoint documentation.
 
 ## Testing
 
-```bash
-# Backend tests
-cd backend
-npm test
+### Backend Unit Tests (Jest)
 
-# Frontend tests
-cd frontend
+```bash
+cd backend
+npm install
 npm test
+```
+
+### End-to-End Tests (Playwright)
+
+First, make sure the app is running locally:
+
+```bash
+# Start the app with docker-compose (from project root)
+docker-compose up -d
+```
+
+Then run the E2E tests:
+
+```bash
+cd e2e
+npm install
+npx playwright install  # Install browsers (first time only)
+
+# Run tests
+npm test              # Headless
+npm run test:headed   # With browser visible
+npm run test:ui       # Interactive UI mode
+npm run test:debug    # Debug mode
+
+# View test report
+npm run report
 ```
 
 ## Database Access

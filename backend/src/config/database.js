@@ -5,27 +5,32 @@ dotenv.config();
 
 const { Pool } = pg;
 
-// Configure SSL for production (AWS RDS)
+// Use SSL in production. Certificate checks are opt-in because AWS RDS uses a
+// private CA; hosts with public certificates (Neon) should set this to true.
 const sslConfig = process.env.NODE_ENV === 'production'
-  ? { rejectUnauthorized: false }
+  ? { rejectUnauthorized: process.env.DATABASE_SSL_VERIFY === 'true' }
   : false;
 
 // Remove sslmode from connection string if present (we handle SSL via config)
-const connectionString = process.env.DATABASE_URL?.replace(/[?&]sslmode=[^&]+/, '');
+// without breaking any parameters that follow it
+const connectionString = process.env.DATABASE_URL?.replace(
+  /([?&])sslmode=[^&]*(&|$)/,
+  (_match, prefix, suffix) => (suffix ? prefix : '')
+);
 
 // Create connection pool
 const pool = new Pool({
   connectionString,
-  max: 20, // Maximum number of clients in the pool
+  max: parseInt(process.env.DATABASE_POOL_MAX || '20', 10), // Maximum number of clients in the pool
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 10000, // Serverless databases can take a moment to wake up
   ssl: sslConfig,
 });
 
-// Handle pool errors
+// The pool discards a broken idle client and opens a new one when needed, so
+// a dropped connection (such as the database going to sleep) is not fatal
 pool.on('error', (err) => {
   console.error('Unexpected error on idle client', err);
-  process.exit(-1);
 });
 
 // Test connection
